@@ -68,7 +68,7 @@ The whole system is a Docker Compose stack of four services (`spec-engine`, `ext
 
 ## Project status
 
-This is an active final-year-project (FYP) research codebase. Module 02 is the most mature and heavily tested/measured module (see its page for concrete detection-rate numbers). Module 01 is in active development on an unmerged feature branch (`feat/mod1/xml-semantic-graph`) — its source is not yet on `main`/`develop`. Module 03 is further along: its Python pipeline (~1,900 lines — lifter, stuttering-bisimulation engine, clustering, model checker) is merged on `main`/`develop`; only its C++/SPOT production path (`lifter.cpp`/`lifter.hpp`) is still in development. Both modules' wiki pages are marked pending owner review and describe the documented design intent, which should be checked against the current state of their respective source before being treated as fully authoritative.
+This is an active final-year-project (FYP) research codebase. Module 02 is the most mature and heavily tested/measured module (see its page for concrete detection-rate numbers). Module 01's implementation (semantic extractor, LTLf synthesizer, mutation refiner — Phases 1–3, with Phase 4/SPOT integration still in progress) merged to `develop`/`main` in July 2026 via PR #37. Module 03 is further along: its Python pipeline (~1,900 lines — lifter, stuttering-bisimulation engine, clustering, model checker) is merged on `main`/`develop`; only its C++/SPOT production path (`lifter.cpp`/`lifter.hpp`) is still in development. Both modules' wiki pages are marked pending owner review and describe the documented design intent, which should be checked against the current state of their respective source before being treated as fully authoritative.
 
 ---
 

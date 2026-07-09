@@ -26,7 +26,7 @@ Module 01's documentation describes a four-phase pipeline, organized (like Modul
 
 ### A note on implementation status
 
-The source docs describe `semantic_extractor.py`, `ltlf_synthesizer.py`, and `mutation_refiner.py` as complete (Phases 1–3), with Phase 4 (SPOT integration) in progress. `module_01_spec/src/` on `develop`/`main` currently contains only `__init__.py` and a placeholder `main.py` — but those files do exist and are actively being worked on the unmerged branch `feat/mod1/xml-semantic-graph` (most recently updated 2026-07-08, alongside `api.py` and a Phase-4-in-progress `ltlf_synthesizer.py`). In other words, the implementation described below is real and in progress, just not yet merged into `develop`/`main` — check that branch, not `develop`, for the current state of this module's code.
+The source docs describe `semantic_extractor.py`, `ltlf_synthesizer.py`, and `mutation_refiner.py` as complete (Phases 1–3), with Phase 4 (SPOT integration) in progress. As of July 2026 this code is merged: `module_01_spec/src/` on `develop`/`main` now contains `api.py`, `ltlf_synthesizer.py`, `mutation_refiner.py`, and `semantic_extractor.py` (landed via PR #37, "XML semantic graph"). Phase 4 — the SPOT compilation of the validated property suite into the M_spec automaton — remains in progress; the module's described Phases 1–3 should now be checked against `develop` itself.
 
 ## Novelties / research contributions
 
