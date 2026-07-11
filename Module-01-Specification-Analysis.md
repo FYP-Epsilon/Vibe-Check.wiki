@@ -20,9 +20,23 @@ Module 01's documentation describes a four-phase pipeline, organized (like Modul
 
 3. **Phase 3 — Mutation-Based Validation.** This is the module's self-check. It generates 20 deliberately broken variants ("mutants") of the same diagram — swapping a gateway type, deleting a flow, flipping a condition, etc. — and checks whether the property suite from Phase 2 actually notices each broken variant ("kills" it). If some mutants survive undetected, the module automatically writes additional properties to catch them and re-checks, looping until every mutant is caught. The intent is to make sure the extracted rules are actually *sensitive* to the kinds of errors an LLM might introduce, not just present on paper.
 
-4. **Phase 4 — Automata Lifting.** The validated property suite is compiled into a finite-state automaton using the **SPOT** library (a widely-used C++ model-checking toolkit), with BDD (Binary Decision Diagram) compression to keep the automaton's size manageable even for processes with many parallel branches. The result is exported for Module 03 to compare against the code-derived automaton.
+4. **Phase 4 — Automata Lifting.** The validated property suite is compiled into a finite-state automaton using the **SPOT** library (a widely-used C++ model-checking toolkit), with BDD (Binary Decision Diagram) compression to keep the automaton's size manageable even for processes with many parallel branches. The result is exported for Module 03 to compare against the code-derived automaton. Phase 4 orchestrates an ironclad round-trip isomorphism proof, and it translates the SPOT monitor automaton into a NetworkX directed graph and executes a dual validation engine:
+* Trace Language Inclusion (Mathematical Proof): It exhaustively proves that the language of the source graph exactly matches the language of the automaton ($L(G_{BPMN}) = L(A_{SPOT})$), validating both Soundness (no valid path is rejected) and Completeness (no invalid path is invented).  
+* Structural Similarity Assessment (Diagnostics): It maps structural alignment via Graph Edit Distance (GED) and Subgraph Homomorphism to generate highly detailed, human-readable error tracking reports if a specification leak occurs.
 
-**Example** (from the module's own documentation): given a sequence flow A→B, the synthesized property is `G(start(B) -> F(done(A)))`. For a diverging (XOR) decision with a stated condition `balance > 100` and no explicit "else" branch drawn, the Implicit Else engine infers the missing branch's guard as `NOT(balance > 100)` automatically.
+The Core Research Narrative"
+These four contributions connect directly to tell a cohesive, self-contained research story:
+NC-4 (ΔH)isolates exactly WHERE information is leaking or inflating[cite:4]
+NC-1 (SFI) calculates exactly HOW MUCH total fidelity has been compromised[cite:4]
+NC-3 (PWBE) determines HOW CRITICAL that compromise is to system safety [cite:4]
+NC-2 (CGSR) fires automated repair operations to stabilize the rule suite [cite: 4]
+
+Validation of the Validation Infrastructure (TCB Analysis): The execution framework divides the environment into trusted pillars and untrusted code modules that must be independently verified:  
+* The Trusted Computing Base: The core LTL-to-automaton engine (the C++ SPOT library) and the graph manipulation utility (NetworkX) are trusted by authority as peer-reviewed, battle-tested components.
+* The Untrusted Code Base: The custom syntax-mapping logic (Formula Normalizer) and the object parsing layer (Automaton-to-NetworkX Converter) are treated as untrusted and audited via three defensive strategies:
+1. Formula Normalization Invertibility Proof (Strategy 1): The normalizer transforms Module 01 FLTL syntax into SPOT-compatible strings (e.g., converting parentheses and underscores). The engine enforces a strict mathematical bijection, running an assertion test across the entire property suite to confirm that denormalize(normalize(φ)) == φ. 
+2. N-Version Cross-Validation (Strategy 2): For every normalized formula, the engine generates an alternative automaton using ltlf2dfa (an independent Python compiler developed by Sapienza University). It then uses an on-the-fly spot equivalence check (spot.are_equivalent) to assert language identity between the two distinct compiler outputs, driving the probability of shared compilation errors to zero.
+3. Canonical Test Vectors (Strategy 3): The test suite maintains a library of 10+ rigid baseline process maps sourced directly from prominent verification literature (such as the bpmn2constraints papers). The validation script must compile these canonical examples into perfectly isomorphic structural topologies before it is certified for active production deployment.
 
 ### A note on implementation status
 
@@ -32,10 +46,22 @@ The source docs describe `semantic_extractor.py`, `ltlf_synthesizer.py`, and `mu
 
 The module's own documentation claims five specific contributions:
 
+I. Core Extraction Pipeline Novelties: These are the foundational innovations in how Module 01 translates visual BPMN diagrams into logical rules, actively preventing LLM loopholes.
+
 1. **Self-Strengthening Formalization Framework** — using mutation testing (normally a code-testing technique) to validate the *specification itself*, not the code. The docs describe this as the first application of mutation-based sensitivity validation to BPMN property extraction for LLM code verification.
 2. **Zero Dead-Zone Protocol** — the Implicit Else Inference Engine, which mathematically guarantees every decision branch (including unlabeled "else" branches) has an explicit, mutually-exclusive, exhaustive logical guard, closing gaps an LLM could otherwise exploit.
 3. **Coverage-Quantified Property Extraction** — every property suite ships with an explicit certificate (structural coverage coefficient, guard resolution coverage, mutant kill ratio, per-tier property counts) so downstream modules can make trust decisions based on measured coverage rather than assumed completeness.
 4. **Sentinel Property Synthesis** — beyond encoding what *should* happen, the module also synthesizes properties describing states that must *never* happen, creating an explicit "forbidden zone" against LLM shortcuts (e.g., approving a loan without a credit check). Described as the first systematic integration of negative-invariant synthesis into BPMN property extraction for generative code auditing.
 5. **Hierarchical Property Classification (P0/P1/P2)** — separating safety-critical properties from structural and quality ones, so a violation can be reported as "catastrophic" vs. "stylistic" rather than a flat pass/fail.
+
+II. Extended Validation Layer Novelties (The "NC" Series): These are the heavy-hitting formal methods contributions from your Round-Trip Isomorphism Proof that elevate the module into defensible research.
+
+1. NC-1: Specification Fidelity Index (SFI): A novel composite metric, $\mathcal{F} \in [0, 1]$, that replaces binary pass/fail checks. It unifies trace-level Jaccard indexing, normalized Graph Edit Distance (GED), and propositional coverage into a single score with a formally proven monotonicity theorem.
+2. NC-2: Counterexample-Guided Specification Refinement (CGSR): A self-healing loop inspired by CEGAR. Instead of just failing when a trace mismatches, the system uses the failed trace as a diagnostic tool to automatically trigger three operators (ISOLATE, WEAKEN, SYNTHESIZE) to repair the LTLf rules on the fly.
+3. NC-3: Priority-Weighted Behavioral Equivalence (PWBE): The first equivalence relation to output a vector verdict, $\langle \mathcal{E}_{P0}, \mathcal{E}_{P1}, \mathcal{E}_{P2} \rangle$, rather than a simple boolean. It evaluates execution traces against per-tier automata and includes a hard P0 safety veto, enabling risk-aware auditing.
+4. NC-4: Specification Entropy Delta ($\Delta H$): The first application of Shannon entropy ($H = \log_2 \vert{}L\vert{}$) to measure information preservation across a formal specification transformation. Using conditional entropy, it pinpoints exactly which BPMN elements suffered information loss or inflation during the translation to LTLf.
+
+III. Algorithmic Novelty: 
+Parallel Gateway Super-Node Abstraction: A direct solution to the "state explosion problem" in model checking. This algorithmic abstraction programmatically collapses concurrent execution branches (AND-splits and AND-joins) into a single super-node containing the union of all internal propositions, keeping the mathematical comparison highly tractable.
 
 These are the source docs' own framing of their novelty, not an independent assessment — worth treating as claims to verify (particularly against whatever `spot_compiler.py`/Phase 4 work has actually landed) rather than settled fact.
