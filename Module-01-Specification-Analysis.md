@@ -39,10 +39,6 @@ Validation of the Validation Infrastructure (TCB Analysis): The execution framew
 2. N-Version Cross-Validation (Strategy 2): For every normalized formula, the engine generates an alternative automaton using ltlf2dfa (an independent Python compiler developed by Sapienza University). It then uses an on-the-fly spot equivalence check (spot.are_equivalent) to assert language identity between the two distinct compiler outputs, driving the probability of shared compilation errors to zero.
 3. Canonical Test Vectors (Strategy 3): The test suite maintains a library of 10+ rigid baseline process maps sourced directly from prominent verification literature (such as the bpmn2constraints papers). The validation script must compile these canonical examples into perfectly isomorphic structural topologies before it is certified for active production deployment.
 
-### A note on implementation status
-
-The source docs describe `semantic_extractor.py`, `ltlf_synthesizer.py`, and `mutation_refiner.py` as complete (Phases 1–3), with Phase 4 (SPOT integration) in progress. As of July 2026 this code is merged: `module_01_spec/src/` on `develop`/`main` now contains `api.py`, `ltlf_synthesizer.py`, `mutation_refiner.py`, and `semantic_extractor.py` (landed via PR #37, "XML semantic graph"). Phase 4 — the SPOT compilation of the validated property suite into the M_spec automaton — remains in progress; the module's described Phases 1–3 should now be checked against `develop` itself.
-
 ## Novelties / research contributions
 
 The module's own documentation claims five specific contributions:
